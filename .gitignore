@@ -20,6 +20,8 @@
 # Runtime files
 /storage/logs/
 /storage/framework/
+/storage/org/.app_key
+/storage/org/.lessorg
 
 # IDE
 .idea/

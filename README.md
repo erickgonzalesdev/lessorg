@@ -77,6 +77,21 @@ go run .
 
 Open http://127.0.0.1:8000. The wiki is the `.org` files in `storage/org` (`ORG_DIR` overrides that). `go test ./...` runs the parser and the outline.
 
+## Railway
+
+`.railway/railway.go` is the project: the `lessorg` service, built from this repo on `main`, and a volume mounted at `/data`. The volume is the outline. It attaches to one instance.
+
+From a checkout of `main`, after `railway login`:
+
+```
+railway config plan
+railway config apply
+```
+
+Apply this in a new Railway project. The file describes the whole project, so an apply in a project that already has other services would plan to remove them.
+
+The process listens on `PORT`, trusts Railway's proxy, and serves `/up` for the health check. Generate a public domain for the service. The app uses `RAILWAY_PUBLIC_DOMAIN` as its address. CSS, fonts, and scripts are compiled into the binary. The first boot copies the sample outline onto an empty volume and, when `APP_KEY` is unset, writes one there so cookies survive the next deploy. Set `APP_KEY` yourself when you want a key that outlives the volume. `ORG_DIR` still overrides the mount path.
+
 ## Repository Structure
 
 ```
