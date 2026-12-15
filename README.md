@@ -65,7 +65,19 @@ Inherits from lessweb:
 
 Org parsing and rendering will use a Go org-mode library or a carefully constrained subset that stays compatible with Emacs org-mode.
 
-## Repository Structure (planned)
+## Run
+
+Go 1.27 or newer.
+
+```
+cp .env.example .env
+go run . key:generate
+go run .
+```
+
+Open http://127.0.0.1:8000. The wiki is the `.org` files in `storage/org` (`ORG_DIR` overrides that). `go test ./...` runs the parser and the outline.
+
+## Repository Structure
 
 ```
 lessorg/
@@ -73,18 +85,18 @@ lessorg/
 ├── bootstrap/
 ├── routes/
 ├── handlers/
-├── org/                  # parsing, tree building, zoom logic
+├── org/                  # parsing, tree, file writes
 ├── resources/views/
-├── public/static/
-├── design/
-├── storage/               # .org files and PocketBase data
+├── public/static/        # links to design/ and static/
+├── design/               # tokens, base CSS, notes
+├── storage/org/          # the wiki
 ├── CONTEXT.md
 └── README.md
 ```
 
 ## Status
 
-Design phase. This repository currently contains the project README and CONTEXT for development. Implementation will follow the principles in `CONTEXT.md` and the aesthetic decisions already established in lessweb.
+The outline, reader, editor, and tag index run from org files. Accounts and a PocketBase index are not in this cut. Decisions are in `design/NOTES.md`.
 
 ## License
 

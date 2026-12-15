@@ -1,0 +1,74 @@
+package feature
+
+import (
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"go.laravel.com/laraveltest"
+
+	"app/bootstrap"
+)
+
+const notes = `* Alpha :nav:
+:PROPERTIES:
+:CUSTOM_ID: alpha
+:END:
+
+The alpha text mentions serif type.
+
+** Beta unique
+:PROPERTIES:
+:CUSTOM_ID: beta
+:END:
+
+Child words.
+
+* Gamma
+:PROPERTIES:
+:CUSTOM_ID: gamma
+:END:
+`
+
+func TestOutlineReadTagsAndEdit(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "notes.org"), []byte(notes), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ORG_DIR", dir)
+	client := laraveltest.New(t, bootstrap.Options())
+
+	client.Get("/").AssertOK().AssertSee("Alpha").AssertSee("Beta unique").AssertSee("Gamma")
+	client.Get("/?q=serif").AssertOK().AssertSee("Alpha").AssertDontSee("Gamma")
+	client.Get("/z/alpha").AssertOK().AssertSee("Beta unique").AssertSee("serif type")
+	client.Get("/z/missing").AssertNotFound()
+	client.Get("/read/alpha").AssertOK().AssertSee("serif type").AssertSee("Beta unique")
+	client.Get("/tags").AssertOK().AssertSee("nav")
+	client.Get("/tags/nav").AssertOK().AssertSee("Alpha")
+	client.Get("/tags/missing").AssertNotFound()
+	client.Get("/up").AssertOK()
+
+	client.Post("/nodes/alpha/toggle", url.Values{"depth": {"0"}, "q": {""}, "zoom": {""}}).
+		AssertOK().
+		AssertSee("Alpha").
+		AssertDontSee("Beta unique")
+
+	client.Post("/edit/alpha", url.Values{"source": {"* Alpha :nav:\n:PROPERTIES:\n:CUSTOM_ID: alpha\n:END:\n\nEdited alpha text.\n"}}).
+		AssertOK().
+		AssertSee("Edited alpha text.")
+
+	client.Post("/new", url.Values{"parent": {"alpha"}, "title": {"Nested"}, "body": {"Hello nested."}, "tags": {"nav"}}).
+		AssertOK().
+		AssertSee("Nested")
+
+	saved, err := os.ReadFile(filepath.Join(dir, "notes.org"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(saved)
+	if !strings.Contains(text, "Edited alpha text.") || !strings.Contains(text, "** Nested") || !strings.Contains(text, "Child words.") {
+		t.Fatalf("file:\n%s", text)
+	}
+}

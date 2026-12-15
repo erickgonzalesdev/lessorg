@@ -1,0 +1,26 @@
+<li id="{{.DOMID}}" class="node{{if .HasChildren}} has-children{{end}}" role="treeitem"{{if .HasChildren}} aria-expanded="{{if .Expanded}}true{{else}}false{{end}}"{{end}} data-id="{{.ID}}">
+  <div class="node-row">
+    {{if .HasChildren}}
+    <form method="post" action="{{.ToggleURL}}" hx-post="{{.ToggleURL}}" hx-target="#{{.DOMID}}" hx-select="#{{.DOMID}}" hx-swap="outerHTML" hx-push-url="false">
+      {{csrfField}}
+      <input type="hidden" name="depth" value="{{.Depth}}">
+      <input type="hidden" name="q" value="{{.Query}}">
+      <input type="hidden" name="zoom" value="{{.Zoom}}">
+      <button type="submit" class="node-toggle" aria-expanded="{{if .Expanded}}true{{else}}false{{end}}" aria-label="{{if .Expanded}}Collapse{{else}}Expand{{end}} {{.Title}}">{{if .Expanded}}−{{else}}+{{end}}</button>
+    </form>
+    {{else}}
+    <span class="node-mark" aria-hidden="true">·</span>
+    {{end}}
+    <div class="node-main">
+      {{if .Todo}}<span class="todo">{{.Todo}}</span>{{end}}
+      {{if .Priority}}<span class="priority">[#{{.Priority}}]</span>{{end}}
+      <a class="node-title" href="{{.ZoomURL}}">{{.Title}}</a>
+      {{range .Tags}}<a class="tag" href="{{.URL}}">{{.Name}}</a>{{end}}
+    </div>
+  </div>
+  {{if .Expanded}}
+  <ol class="outline" role="group">
+    {{range .Children}}{{template "partials.node" .}}{{end}}
+  </ol>
+  {{end}}
+</li>

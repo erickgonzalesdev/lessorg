@@ -1,0 +1,10 @@
+<div id="outline">
+  {{if .Query}}<p class="byline"><a href="{{.Action}}">Clear</a></p>{{end}}
+  {{if .Nodes}}
+  <ol class="outline" role="tree" aria-label="{{.Heading}}">
+    {{range .Nodes}}{{template "partials.node" .}}{{end}}
+  </ol>
+  {{else}}
+  <p class="empty">{{.Empty}}</p>
+  {{end}}
+</div>

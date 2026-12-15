@@ -1,0 +1,27 @@
+* Ship the first reader :project:
+:PROPERTIES:
+:CUSTOM_ID: ship
+:END:
+
+A working cut is a parser, a zoomable outline, a reader, and a plain-text editor. The files on disk stay org-mode.
+
+** TODO [#A] Parser accepts a small org :project:
+:PROPERTIES:
+:CUSTOM_ID: parser
+:END:
+
+Headings, tags, properties, and the body under a heading. Enough to round-trip a file Emacs can still open.
+
+** DONE Keep the files in org :project:
+:PROPERTIES:
+:CUSTOM_ID: files
+:END:
+
+One directory of =.org= files is the wiki. Nothing about a heading is stored anywhere else.
+
+** TODO Keyboard map :project:
+:PROPERTIES:
+:CUSTOM_ID: keyboard
+:END:
+
+The keys are =j= =k= =h= =l= and =/=. They are progressive: the links and buttons work without them.
