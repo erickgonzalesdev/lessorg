@@ -1,0 +1,30 @@
+* Reading notes :reading:
+:PROPERTIES:
+:CUSTOM_ID: reading
+:END:
+
+Notes on how a page should read. The outline uses Geist. Long text uses Instrument Serif.
+
+** Measure :reading:
+:PROPERTIES:
+:CUSTOM_ID: measure
+:END:
+
+The line is about sixty-six characters. Wider than that, the eye loses the start of the next line.
+
+#+BEGIN_QUOTE
+Hierarchy comes from size, weight, and space.
+#+END_QUOTE
+
+** A short list :reading:
+:PROPERTIES:
+:CUSTOM_ID: list
+:END:
+
+What earns a place on the page:
+
+- The heading
+- The path back
+- The words
+
+See also [[id:zoom][Zoom]].

@@ -1,0 +1,19 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<nav class="crumbs" aria-label="Path">
+  {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
+</nav>
+<h1>Edit</h1>
+<p class="lead">{{.FileName}}. This box is the heading and its own text. Child headings stay in the file. Keep the same number of stars.</p>
+{{if .Error}}<p class="message" role="alert">{{.Error}}</p>{{end}}
+<form class="sheet stack" action="{{.Path}}" method="post">
+  {{csrfField}}
+  <label class="sheet-label" for="source">Org source</label>
+  <textarea id="source" class="source" name="source" spellcheck="true">{{.Source}}</textarea>
+  <div class="zoom-actions">
+    <button class="primary" type="submit">Save</button>
+    <a href="{{.ReadURL}}">Cancel</a>
+  </div>
+</form>
+{{end}}

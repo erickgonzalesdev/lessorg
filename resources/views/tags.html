@@ -1,0 +1,13 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<h1>Tags</h1>
+<p class="lead">Tags cut across the outline. Each one still shows where a heading sits.</p>
+{{if .TagList}}
+<ul class="tag-index">
+  {{range .TagList}}<li><a class="tag" href="/tags/{{.Name}}">{{.Name}}</a> <span class="meta">{{.Count}}</span></li>{{end}}
+</ul>
+{{else}}
+<p class="empty">No tags yet.</p>
+{{end}}
+{{end}}
