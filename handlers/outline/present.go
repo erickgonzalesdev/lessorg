@@ -147,25 +147,55 @@ func buildNode(n *org.Node, depth int, open, closed map[string]bool, q, zoom str
 	return view, true
 }
 
-func ancestorCrumbs(n *org.Node) []page.Crumb {
-	crumbs := []page.Crumb{{Name: "Outline", URL: "/"}}
-	for _, ancestor := range n.Ancestors() {
-		crumbs = append(crumbs, page.Crumb{
-			Name: ancestor.Title,
-			URL:  "/z/" + url.PathEscape(ancestor.ID),
-		})
+func placeTree(roots []*org.Node, here map[string]bool, q string) page.PlaceNode {
+	if here == nil {
+		here = map[string]bool{}
 	}
-	return crumbs
-}
-
-func zoomCrumbs(n *org.Node) []page.Crumb {
-	crumbs := ancestorCrumbs(n)
-	crumbs = append(crumbs, page.Crumb{Name: n.Title})
-	return crumbs
-}
-
-func readCrumbs(n *org.Node) []page.Crumb {
-	crumbs := ancestorCrumbs(n)
-	crumbs = append(crumbs, page.Crumb{Name: n.Title, URL: "/z/" + url.PathEscape(n.ID)})
-	return crumbs
+	q = strings.TrimSpace(q)
+	onPath := map[string]bool{}
+	var mark func(*org.Node) bool
+	mark = func(n *org.Node) bool {
+		if n == nil {
+			return false
+		}
+		hit := here[n.ID]
+		for _, child := range n.Children {
+			if mark(child) {
+				hit = true
+			}
+		}
+		if hit {
+			onPath[n.ID] = true
+		}
+		return hit
+	}
+	for _, root := range roots {
+		mark(root)
+	}
+	var walk func([]*org.Node) []page.PlaceNode
+	walk = func(nodes []*org.Node) []page.PlaceNode {
+		var out []page.PlaceNode
+		for _, n := range nodes {
+			if q != "" && !onPath[n.ID] && !org.Keep(n, q) {
+				continue
+			}
+			item := page.PlaceNode{
+				ID:   n.ID,
+				Name: n.Title,
+				URL:  "/z/" + url.PathEscape(n.ID),
+				Here: here[n.ID],
+			}
+			if onPath[n.ID] {
+				item.Children = walk(n.Children)
+			}
+			out = append(out, item)
+		}
+		return out
+	}
+	return page.PlaceNode{
+		Name:     "Outline",
+		URL:      "/",
+		Here:     len(here) == 0,
+		Children: walk(roots),
+	}
 }

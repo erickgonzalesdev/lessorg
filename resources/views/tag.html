@@ -3,11 +3,5 @@
 {{define "content"}}
 <h1>{{.Heading}}</h1>
 <p class="zoom-actions"><a href="/tags">All tags</a></p>
-<ul class="path-list">
-  {{range .Paths}}
-  <li class="path-line">
-    {{range $i, $c := .Links}}{{if $i}}<span class="sep">/</span>{{end}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{end}}
-  </li>
-  {{end}}
-</ul>
+{{template "partials.place" .}}
 {{end}}

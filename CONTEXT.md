@@ -60,7 +60,7 @@ Reuse lessweb tokens and base styles.
 - Reading font: Instrument Serif.
 - Monospace: Geist Mono for org markup, tags, and technical data.
 - The tree itself uses size, weight, and indentation for hierarchy. Avoid heavy borders or icons. A subtle marker or change in weight indicates expand/collapse state and the current path.
-- Breadcrumbs are plain text links in the same style as the rest of the chrome.
+- Where you are is a tree of plain text links: the open branch, and the headings beside it.
 
 ## Stack and Structure
 

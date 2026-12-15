@@ -41,7 +41,7 @@ The default view of the wiki is the entire body of knowledge as an interactive o
 - Expand and collapse any node.
 - Zoom into a heading: that heading and its descendants become the visible root; ancestors appear as a clickable path.
 - Zoom out by selecting an ancestor.
-- The current path is always visible. Breadcrumbs are navigation, not decoration.
+- Where you are is a tree. The open branch is the path, and the headings beside it are where you can go.
 - Search filters the visible tree without losing the surrounding structure.
 
 This is not a folder browser or a flat page list. It is a fluid map of the outline.

@@ -1,21 +1,11 @@
 {{template "layout" .}}
 
 {{define "content"}}
-<nav class="crumbs" aria-label="Path">
-  {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
-</nav>
+{{template "partials.place" .}}
 <article class="prose">
   <h1>{{.Heading}}</h1>
   <p class="meta">{{.FileName}}{{if .Todo}} · {{.Todo}}{{end}}{{if .Priority}} · [#{{.Priority}}]{{end}}{{range .Tags}} <a class="tag" href="{{.URL}}">{{.Name}}</a>{{end}}</p>
   {{if .Body}}{{.Body}}{{else}}<p class="meta">This heading has no text yet.</p>{{end}}
 </article>
 <p class="zoom-actions"><a href="{{.EditURL}}">Edit</a> · <a href="{{.NewURL}}">Write</a></p>
-{{if .Children}}
-<div class="block">
-  <h2>Under this heading</h2>
-  <ul class="path-list">
-    {{range .Children}}<li><a href="{{.URL}}">{{.Name}}</a></li>{{end}}
-  </ul>
-</div>
-{{end}}
 {{end}}

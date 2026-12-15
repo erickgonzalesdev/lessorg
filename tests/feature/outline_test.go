@@ -45,7 +45,7 @@ func TestOutlineReadTagsAndEdit(t *testing.T) {
 
 	client.Get("/").AssertOK().AssertSee("Alpha").AssertSee("Beta unique").AssertSee("Gamma")
 	client.Get("/?q=serif").AssertOK().AssertSee("Alpha").AssertDontSee("Gamma")
-	client.Get("/z/alpha").AssertOK().AssertSee("Beta unique").AssertSee("serif type")
+	client.Get("/z/alpha").AssertOK().AssertSee("Beta unique").AssertSee("serif type").AssertSee("Gamma")
 	client.Get("/z/missing").AssertNotFound()
 	client.Get("/read/alpha").AssertOK().AssertSee("serif type").AssertSee("Beta unique")
 	client.Get("/tags").AssertOK().AssertSee("nav")

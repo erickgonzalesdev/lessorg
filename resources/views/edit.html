@@ -1,9 +1,7 @@
 {{template "layout" .}}
 
 {{define "content"}}
-<nav class="crumbs" aria-label="Path">
-  {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
-</nav>
+{{template "partials.place" .}}
 <h1>Edit</h1>
 <p class="lead">{{.FileName}}. This box is the heading and everything under it. Keep the stars on the first line. A later heading has to sit below that line.</p>
 {{if .Error}}<p class="message" role="alert">{{.Error}}</p>{{end}}
