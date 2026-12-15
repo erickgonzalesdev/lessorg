@@ -35,6 +35,9 @@ func formatSet(set map[string]bool) string {
 	return strings.Join(ids, ",")
 }
 
+// openThrough is the deepest row that starts open: a heading and the row under it.
+const openThrough = 1
+
 func depthOf(raw string) int {
 	n, err := strconv.Atoi(raw)
 	if err != nil || n < 0 {
@@ -56,7 +59,7 @@ func isExpanded(n *org.Node, depth int, open, closed map[string]bool, q string) 
 	if open[n.ID] {
 		return true
 	}
-	return depth == 0
+	return depth <= openThrough
 }
 
 func applyToggle(n *org.Node, depth int, q string, open, closed map[string]bool) {
@@ -66,7 +69,7 @@ func applyToggle(n *org.Node, depth int, q string, open, closed map[string]bool)
 		return
 	}
 	delete(closed, n.ID)
-	if depth != 0 {
+	if depth > openThrough {
 		open[n.ID] = true
 	}
 }
@@ -135,6 +138,8 @@ func buildNode(n *org.Node, depth int, open, closed map[string]bool, q, zoom str
 		Zoom:        zoom,
 		ToggleURL:   "/nodes/" + url.PathEscape(n.ID) + "/toggle",
 		ZoomURL:     "/z/" + url.PathEscape(n.ID),
+		WriteURL:    "/new?parent=" + url.QueryEscape(n.ID),
+		Count:       len(n.Children),
 	}
 	if expanded {
 		view.Children = buildNodes(n.Children, depth+1, open, closed, q, zoom)

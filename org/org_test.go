@@ -50,6 +50,9 @@ func TestParseHeadingsTagsPropertiesAndBody(t *testing.T) {
 	if strings.Contains(alpha.Source(), "** Beta") {
 		t.Fatalf("source included a child:\n%s", alpha.Source())
 	}
+	if !strings.Contains(alpha.Subtree(), "** Beta") || strings.Contains(alpha.Subtree(), "* Gamma") {
+		t.Fatalf("subtree:\n%s", alpha.Subtree())
+	}
 	if !strings.Contains(alpha.Source(), ":CUSTOM_ID: alpha") {
 		t.Fatalf("source lost the drawer:\n%s", alpha.Source())
 	}
@@ -135,7 +138,7 @@ func TestStoreRoundTrip(t *testing.T) {
 	if !ok {
 		t.Fatal("alpha")
 	}
-	updated := "* DONE [#B] Alpha renamed :nav:\n:PROPERTIES:\n:CUSTOM_ID: alpha\n:END:\n\nRenamed body.\n"
+	updated := "* DONE [#B] Alpha renamed :nav:\n:PROPERTIES:\n:CUSTOM_ID: alpha\n:END:\n\nRenamed body.\n\n** Beta\n\nChild body.\n"
 	if err := store.Update("alpha", updated); err != nil {
 		t.Fatal(err)
 	}
@@ -191,6 +194,94 @@ func TestStoreRoundTrip(t *testing.T) {
 	}
 	if err := store.Update("alpha", "** Wrong level\n"); err != ErrLevel {
 		t.Fatalf("level: %v", err)
+	}
+	if err := store.Update("alpha", "* Alpha\n\n* Sibling\n"); err != ErrShallow {
+		t.Fatalf("shallow: %v", err)
+	}
+}
+
+func TestInsertOrgFragment(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "notes.org"), []byte(sample), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := store.Insert("alpha", "* TODO [#B] Nested :nav:\n\nHello nested.\n\n** Deeper\n\nUnder.\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "nested" {
+		t.Fatalf("id: %s", id)
+	}
+	tree, err := store.Tree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	nested, ok := tree.Get("nested")
+	if !ok || nested.Level != 2 || nested.Todo != "TODO" || nested.Priority != "B" || nested.Body != "Hello nested." {
+		t.Fatalf("nested: %#v body %q", nested, nested.Body)
+	}
+	if len(nested.Tags) != 1 || nested.Tags[0] != "nav" {
+		t.Fatalf("tags: %#v", nested.Tags)
+	}
+	if len(nested.Children) != 1 || nested.Children[0].Title != "Deeper" || nested.Children[0].Level != 3 || nested.Children[0].Body != "Under." {
+		t.Fatalf("deeper: %#v", nested.Children)
+	}
+	alpha, _ := tree.Get("alpha")
+	if len(alpha.Children) != 2 || alpha.Children[0].Title != "Beta" || alpha.Children[1].ID != "nested" {
+		t.Fatalf("alpha children: %#v", alpha.Children)
+	}
+	if _, ok := tree.Get("gamma"); !ok {
+		t.Fatal("gamma was overwritten")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "notes.org"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(raw)
+	if !strings.Contains(text, "** TODO [#B] Nested") || !strings.Contains(text, "Hello nested.\n\n*** Deeper") || !strings.Contains(text, "Notes before the first heading") {
+		t.Fatalf("file:\n%s", text)
+	}
+	if _, err := store.Insert("alpha", "Just a paragraph.\n"); err != ErrOrg {
+		t.Fatalf("prose: %v", err)
+	}
+
+	top, err := store.Insert("", "*** Kept id\n:PROPERTIES:\n:CUSTOM_ID: kept\n:END:\n\nAlone.\n\n**** Child\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if top != "kept" {
+		t.Fatalf("top id: %s", top)
+	}
+	tree, err = store.Tree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	kept, ok := tree.Get("kept")
+	if !ok || kept.Level != 1 || len(kept.Children) != 1 || kept.Children[0].Level != 2 {
+		t.Fatalf("kept: %#v", kept)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "kept-id.org")); err != nil {
+		t.Fatal(err)
+	}
+
+	dropped := "* Alpha\n\nOnly this.\n"
+	if err := store.Update("alpha", dropped); err != nil {
+		t.Fatal(err)
+	}
+	tree, err = store.Tree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	alpha, ok = tree.Get("alpha")
+	if !ok || alpha.Body != "Only this." || len(alpha.Children) != 0 {
+		t.Fatalf("children should be gone: %#v", alpha)
+	}
+	if _, ok := tree.Get("gamma"); !ok {
+		t.Fatal("gamma went with the children")
 	}
 }
 

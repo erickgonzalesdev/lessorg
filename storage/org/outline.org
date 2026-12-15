@@ -12,7 +12,21 @@ lessorg is a wiki you move through by expanding, collapsing, and zooming. The he
 
 A plus beside a heading opens its children. Minus closes them. The rest of the outline stays as you left it.
 
-The first level starts open. After that, the outline remembers what you opened and what you closed.
+The top two levels start open, so the shape is on the page. A closed heading shows how many children it has. The line on the left is depth.
+
+*** A closed heading :navigation:
+:PROPERTIES:
+:CUSTOM_ID: closed
+:END:
+
+This one starts closed. The number beside it is the child under it.
+
+**** One step further :navigation:
+:PROPERTIES:
+:CUSTOM_ID: further
+:END:
+
+Open the heading above to reach this one.
 
 ** Zoom :navigation:
 :PROPERTIES:
@@ -21,7 +35,7 @@ The first level starts open. After that, the outline remembers what you opened a
 
 Zoom makes one heading the root. Ancestors stay in the path. Pick one to climb back out.
 
-The keyboard does the same thing. =j= and =k= move, =l= opens or zooms in, =h= closes or zooms out, and =/= filters.
+The keyboard walks the same tree. =j= and =k= move, =l= steps into a child, =h= steps back, Enter zooms, and =/= filters. The path above the tree is the heading you are on, from the top down.
 
 ** Search keeps the path :navigation:
 :PROPERTIES:

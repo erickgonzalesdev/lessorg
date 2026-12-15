@@ -17,8 +17,10 @@ func (e Error) Error() string { return string(e) }
 const (
 	ErrNotFound      Error = "That heading is not in the outline."
 	ErrLevel         Error = "Keep the same number of stars on the first line."
+	ErrShallow       Error = "A heading in this text is at the same level or above. Write it from the parent."
 	ErrTitle         Error = "A title is required."
 	ErrHeadingInBody Error = "The text contains a heading. Add that as its own heading instead."
+	ErrOrg           Error = "Start with a heading, like * Title."
 	ErrTooLong       Error = "That heading is too long."
 )
 
@@ -47,7 +49,8 @@ func (s *Store) Tree() (*Tree, error) {
 	return s.load()
 }
 
-// Update replaces one heading's own text. Child headings stay where they are.
+// Update replaces a heading and everything under it.
+// The first line keeps its star count. Later headings have to sit below it.
 func (s *Store) Update(id, raw string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -64,16 +67,74 @@ func (s *Store) Update(id, raw string) error {
 	if len(raw) > 200_000 {
 		return ErrTooLong
 	}
-	level, _, isHeading := headingLevel(strings.Split(raw, "\n")[0])
-	if !isHeading || level != node.Level {
-		return ErrLevel
+	if err := checkEdit(raw, node.Level); err != nil {
+		return err
 	}
 	if node.file == nil {
 		return ErrNotFound
 	}
 	src := node.file.source
-	next := src[:node.HeadStart] + raw + src[node.BodyEnd:]
+	next := src[:node.HeadStart] + raw + src[node.SubtreeEnd:]
 	return writeAtomic(node.file.path, next)
+}
+
+// Insert writes an org fragment under parentID, or into a new file when parentID is empty.
+// The shallowest heading becomes a child of the parent (or a top-level heading).
+// Deeper headings keep their relative depth. It returns the first new heading's id.
+func (s *Store) Insert(parentID, raw string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	raw = strings.ReplaceAll(raw, "\r\n", "\n")
+	raw = strings.TrimSpace(raw)
+	if raw == "" || !startsWithHeading(raw) {
+		return "", ErrOrg
+	}
+	raw += "\n"
+	if len(raw) > 200_000 {
+		return "", ErrTooLong
+	}
+	frag := parse("fragment.org", raw)
+	if len(frag.Children) == 0 {
+		return "", ErrOrg
+	}
+	if frag.Children[0].HeadStart > 0 && strings.TrimSpace(raw[:frag.Children[0].HeadStart]) != "" {
+		return "", ErrOrg
+	}
+	tree, err := s.load()
+	if err != nil {
+		return "", err
+	}
+	target := 1
+	var parent *Node
+	if parentID != "" {
+		var ok bool
+		parent, ok = tree.Get(parentID)
+		if !ok || parent.file == nil {
+			return "", ErrNotFound
+		}
+		target = parent.Level + 1
+	}
+	shift := target - shallowest(frag.Children)
+	text, first := shiftFragment(frag.Children, shift, tree)
+	if first == "" {
+		return "", ErrOrg
+	}
+	if parent == nil {
+		name := uniqueFile(s.dir, slug(frag.Children[0].Title))
+		if err := writeAtomic(filepath.Join(s.dir, name), text); err != nil {
+			return "", err
+		}
+		return first, nil
+	}
+	src := parent.file.source
+	at := parent.SubtreeEnd
+	if at > 0 && !strings.HasSuffix(src[:at], "\n") {
+		text = "\n" + text
+	}
+	if err := writeAtomic(parent.file.path, src[:at]+text+src[at:]); err != nil {
+		return "", err
+	}
+	return first, nil
 }
 
 // Create adds a heading under parentID, or a new file when parentID is empty.
@@ -240,6 +301,129 @@ func uniqueFile(dir, base string) string {
 		if _, err := os.Stat(filepath.Join(dir, name)); errors.Is(err, os.ErrNotExist) {
 			return name
 		}
+	}
+}
+
+func startsWithHeading(raw string) bool {
+	for _, line := range strings.Split(raw, "\n") {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		_, _, ok := headingLevel(line)
+		return ok
+	}
+	return false
+}
+
+func checkEdit(raw string, level int) error {
+	lines := strings.Split(raw, "\n")
+	got, _, ok := headingLevel(lines[0])
+	if !ok || got != level {
+		return ErrLevel
+	}
+	for _, line := range lines[1:] {
+		child, _, isHeading := headingLevel(line)
+		if isHeading && child <= level {
+			return ErrShallow
+		}
+	}
+	return nil
+}
+
+func shallowest(nodes []*Node) int {
+	m := 0
+	var walk func(*Node)
+	walk = func(n *Node) {
+		if n == nil || n.Level <= 0 {
+			return
+		}
+		if m == 0 || n.Level < m {
+			m = n.Level
+		}
+		for _, child := range n.Children {
+			walk(child)
+		}
+	}
+	for _, n := range nodes {
+		walk(n)
+	}
+	return m
+}
+
+func shiftFragment(nodes []*Node, shift int, tree *Tree) (string, string) {
+	taken := map[string]bool{}
+	var b strings.Builder
+	var first string
+	var walk func(*Node)
+	walk = func(n *Node) {
+		if n == nil || n.Level <= 0 {
+			return
+		}
+		level := n.Level + shift
+		if level < 1 {
+			level = 1
+		}
+		id := assignID(tree, taken, n.Props["CUSTOM_ID"], n.Title)
+		taken[id] = true
+		if first == "" {
+			first = id
+		}
+		writeHeading(&b, level, n, id)
+		for _, child := range n.Children {
+			b.WriteByte('\n')
+			walk(child)
+		}
+	}
+	for _, n := range nodes {
+		walk(n)
+	}
+	return b.String(), first
+}
+
+func assignID(tree *Tree, taken map[string]bool, want, title string) string {
+	if validCustomID(want) && tree.byID[want] == nil && !taken[want] {
+		return want
+	}
+	base := slug(title)
+	id := base
+	for i := 2; ; i++ {
+		if tree.byID[id] == nil && !taken[id] && validCustomID(id) {
+			return id
+		}
+		id = fmt.Sprintf("%s-%d", base, i)
+	}
+}
+
+func writeHeading(b *strings.Builder, level int, n *Node, id string) {
+	for i := 0; i < level; i++ {
+		b.WriteByte('*')
+	}
+	b.WriteByte(' ')
+	if n.Todo != "" {
+		b.WriteString(n.Todo)
+		b.WriteByte(' ')
+	}
+	if n.Priority != "" {
+		b.WriteString("[#")
+		b.WriteString(n.Priority)
+		b.WriteString("] ")
+	}
+	b.WriteString(strings.TrimSpace(n.Title))
+	if len(n.Tags) > 0 {
+		b.WriteString(" :")
+		b.WriteString(strings.Join(n.Tags, ":"))
+		b.WriteByte(':')
+	}
+	b.WriteByte('\n')
+	if id != "" {
+		b.WriteString(":PROPERTIES:\n:CUSTOM_ID: ")
+		b.WriteString(id)
+		b.WriteString("\n:END:\n")
+	}
+	if strings.TrimSpace(n.Body) != "" {
+		b.WriteByte('\n')
+		b.WriteString(strings.TrimSpace(n.Body))
+		b.WriteByte('\n')
 	}
 }
 

@@ -6,27 +6,20 @@
   {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
 </nav>
 {{end}}
-<h1>New heading</h1>
+<h1>Write</h1>
 {{if .ParentTitle}}
-<p class="lead">Under {{.ParentTitle}}.</p>
+<p class="lead">Under {{.ParentTitle}}. Org source. The first heading becomes a child, and deeper stars stay deeper.</p>
 {{else}}
-<p class="lead">A new top-level heading, in its own file.</p>
+<p class="lead">A new file. Org source. The first line is a heading.</p>
 {{end}}
 {{if .Error}}<p class="message" role="alert">{{.Error}}</p>{{end}}
-<form class="stack" action="/new" method="post">
+<form class="sheet stack" action="/new" method="post">
   {{csrfField}}
   <input type="hidden" name="parent" value="{{.ParentID}}">
-  <label>Title
-    <input name="title" type="text" required maxlength="200" value="{{.Heading}}">
-  </label>
-  <label>Tags
-    <input name="tags" type="text" value="{{.Tag}}" placeholder="navigation reading">
-  </label>
-  <label>Text
-    <textarea name="body">{{.Source}}</textarea>
-  </label>
-  <div>
-    <button class="primary" type="submit">Add heading</button>
+  <label class="sheet-label" for="source">Org source</label>
+  <textarea id="source" class="source" name="source" spellcheck="true" placeholder="* Heading :tag:&#10;&#10;Text.&#10;&#10;** Child&#10;&#10;Under it.">{{.Source}}</textarea>
+  <div class="zoom-actions">
+    <button class="primary" type="submit">Add</button>
   </div>
 </form>
 {{end}}

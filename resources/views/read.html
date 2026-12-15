@@ -9,7 +9,7 @@
   <p class="meta">{{.FileName}}{{if .Todo}} · {{.Todo}}{{end}}{{if .Priority}} · [#{{.Priority}}]{{end}}{{range .Tags}} <a class="tag" href="{{.URL}}">{{.Name}}</a>{{end}}</p>
   {{if .Body}}{{.Body}}{{else}}<p class="meta">This heading has no text yet.</p>{{end}}
 </article>
-<p class="zoom-actions"><a href="{{.EditURL}}">Edit</a> · <a href="{{.NewURL}}">New heading</a></p>
+<p class="zoom-actions"><a href="{{.EditURL}}">Edit</a> · <a href="{{.NewURL}}">Write</a></p>
 {{if .Children}}
 <div class="block">
   <h2>Under this heading</h2>

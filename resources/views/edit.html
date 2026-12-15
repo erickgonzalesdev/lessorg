@@ -5,7 +5,7 @@
   {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
 </nav>
 <h1>Edit</h1>
-<p class="lead">{{.FileName}}. This box is the heading and its own text. Child headings stay in the file. Keep the same number of stars.</p>
+<p class="lead">{{.FileName}}. This box is the heading and everything under it. Keep the stars on the first line. A later heading has to sit below that line.</p>
 {{if .Error}}<p class="message" role="alert">{{.Error}}</p>{{end}}
 <form class="sheet stack" action="{{.Path}}" method="post">
   {{csrfField}}

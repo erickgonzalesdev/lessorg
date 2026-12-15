@@ -15,8 +15,10 @@
       {{if .Todo}}<span class="todo">{{.Todo}}</span>{{end}}
       {{if .Priority}}<span class="priority">[#{{.Priority}}]</span>{{end}}
       <a class="node-title" href="{{.ZoomURL}}">{{.Title}}</a>
+      {{if and .HasChildren (not .Expanded)}}<span class="count" aria-hidden="true">{{.Count}}</span>{{end}}
       {{range .Tags}}<a class="tag" href="{{.URL}}">{{.Name}}</a>{{end}}
     </div>
+    <a class="write" href="{{.WriteURL}}" aria-label="Write under {{.Title}}">write</a>
   </div>
   {{if .Expanded}}
   <ol class="outline" role="group">

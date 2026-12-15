@@ -32,7 +32,7 @@ Pages and sections are written in org-mode syntax:
 - Links, TODOs, and timestamps are first-class.
 - Plain text files remain readable and editable outside the web UI (Emacs, or any editor).
 
-The web editor understands this syntax and presents it as a structured outline rather than a free-form textarea when possible.
+The web editor is that syntax. Edit is the heading and everything under it. Write is an org fragment: the first line is a heading, and deeper stars stay deeper.
 
 ### Hierarchical zoom as the primary view
 
