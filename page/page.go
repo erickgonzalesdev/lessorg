@@ -77,6 +77,8 @@ type NodeView struct {
 	Zoom        string
 	ToggleURL   string
 	ZoomURL     string
+	WriteURL    string
+	Count       int
 	Children    []NodeView
 }
 

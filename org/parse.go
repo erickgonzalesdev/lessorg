@@ -57,6 +57,17 @@ func (n *Node) Source() string {
 	return strings.TrimRight(n.file.source[n.HeadStart:n.BodyEnd], "\n")
 }
 
+// Subtree is the headline and every heading under it.
+func (n *Node) Subtree() string {
+	if n == nil || n.file == nil {
+		return ""
+	}
+	if n.HeadStart < 0 || n.SubtreeEnd > len(n.file.source) || n.HeadStart > n.SubtreeEnd {
+		return ""
+	}
+	return strings.TrimRight(n.file.source[n.HeadStart:n.SubtreeEnd], "\n")
+}
+
 // Ancestors returns parent headings from the root down, excluding this node.
 func (n *Node) Ancestors() []*Node {
 	var chain []*Node

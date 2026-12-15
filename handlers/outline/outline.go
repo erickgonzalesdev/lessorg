@@ -26,9 +26,6 @@ type toggleInput struct {
 type textInput struct {
 	Source string `json:"source"`
 	Parent string `json:"parent"`
-	Title  string `json:"title"`
-	Tags   string `json:"tags"`
-	Body   string `json:"body"`
 }
 
 func Index(r *web.Request) *web.Response {
@@ -102,7 +99,7 @@ func Edit(r *web.Request) *web.Response {
 	if !ok {
 		return page.Missing(r)
 	}
-	return web.View("edit", editPage(r, node, node.Source(), ""))
+	return web.View("edit", editPage(r, node, node.Subtree(), ""))
 }
 
 func Save(r *web.Request) *web.Response {
@@ -132,7 +129,7 @@ func Save(r *web.Request) *web.Response {
 }
 
 func New(r *web.Request) *web.Response {
-	return web.View("new", newPage(r, strings.TrimSpace(r.URL.Query().Get("parent")), "", "", "", ""))
+	return web.View("new", newPage(r, strings.TrimSpace(r.URL.Query().Get("parent")), "", ""))
 }
 
 func Create(r *web.Request) *web.Response {
@@ -145,11 +142,11 @@ func Create(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	parent := strings.TrimSpace(in.Parent)
-	id, err := store.Create(parent, in.Title, in.Body, org.ParseTags(in.Tags))
+	id, err := store.Insert(parent, in.Source)
 	if err != nil {
 		var shown org.Error
 		if errors.As(err, &shown) && !errors.Is(err, org.ErrNotFound) {
-			p := newPage(r, parent, in.Title, in.Tags, in.Body, shown.Error())
+			p := newPage(r, parent, in.Source, shown.Error())
 			return web.View("new", p).WithStatus(http.StatusUnprocessableEntity)
 		}
 		if errors.Is(err, org.ErrNotFound) {
@@ -258,13 +255,12 @@ func editPage(r *web.Request, node *org.Node, source, msg string) page.Page {
 	return p
 }
 
-func newPage(r *web.Request, parent, title, tags, body, msg string) page.Page {
-	p := page.New(r, "New heading", "new")
+func newPage(r *web.Request, parent, source, msg string) page.Page {
+	p := page.New(r, "Write", "new")
 	p.ParentID = parent
-	p.Source = body
-	p.Heading = title
+	p.Source = source
+	p.Heading = "Write"
 	p.Error = msg
-	p.Tag = tags
 	if parent != "" {
 		if _, tree, err := load(); err == nil {
 			if node, ok := tree.Get(parent); ok {

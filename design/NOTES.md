@@ -8,9 +8,9 @@ The wiki is a directory of `.org` files (`storage/org`, or `ORG_DIR`). That dire
 
 ## Outline
 
-The home page is the whole forest. The first level starts open, so the shape is visible. Deeper headings stay closed until opened. Open and closed sets live in two cookies, so one branch can move without resetting the others.
+The home page is the whole forest, drawn from the top down. A line on the left marks depth. The first two levels start open, so a heading and the row under it are on the page. Deeper headings start closed, and a closed heading shows how many children it has. Open and closed sets live in two cookies, so one branch can move without resetting the others.
 
-A heading's title zooms. That heading becomes the root, and its ancestors are the path. The path is the way back. Expand and collapse stay on the marker, not on the title.
+The path of the heading you are on sits above the tree, from the outline root down to that row. j and k move. l steps into the first child, opening it when it is closed. h steps back to the parent. Enter on a title still zooms: that heading becomes the root, and its ancestors stay in the path. Expand and collapse stay on the marker, not on the title.
 
 Filter matches a heading's title, text, todo, or tags. A match keeps its parents and hides the rest. The path is the point of the filter.
 
@@ -24,11 +24,11 @@ Org on that page is a small subset: paragraphs, lists, `*bold*`, `/italic/`, `=c
 
 ## Editing
 
-Edit shows the heading line and its own text, including the properties drawer, in Geist Mono. Child headings are not in the box, and a save does not rewrite them. The first line must keep the same number of stars.
+Edit shows the heading and everything under it, in Geist Mono. Saving replaces that span. The first line must keep the same number of stars. A later heading in the box has to be deeper. A sibling is written from the parent.
 
 `CUSTOM_ID` is the address of a heading. Sample files set one on every heading so links survive a retitle. A heading without one is addressed by its slug, under its parent's id.
 
-New heading either starts a file or is inserted as the last child of the heading you zoomed. The text of a new heading may not contain another heading; that belongs to New heading again.
+Write is an org fragment. At the top it becomes a new file. Under a heading, the shallowest stars become that heading's child and deeper stars keep their relative depth. A missing id is filled in. Text that does not start with a heading is refused.
 
 ## What is left out
 

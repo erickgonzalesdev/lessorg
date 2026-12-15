@@ -58,22 +58,66 @@ func TestOutlineReadTagsAndEdit(t *testing.T) {
 		AssertSee("Alpha").
 		AssertDontSee("Beta unique")
 
-	client.Post("/edit/alpha", url.Values{"source": {"* Alpha :nav:\n:PROPERTIES:\n:CUSTOM_ID: alpha\n:END:\n\nEdited alpha text.\n"}}).
+	client.Get("/edit/alpha").AssertOK().AssertSee("** Beta unique").AssertSee("Child words.")
+	client.Get("/new").AssertOK().AssertSee("Org source")
+
+	client.Post("/new", url.Values{"source": {"no heading here"}}).
+		AssertStatus(http.StatusUnprocessableEntity).
+		AssertSee("Start with a heading")
+
+	client.Post("/edit/alpha", url.Values{"source": {"* Alpha :nav:\n:PROPERTIES:\n:CUSTOM_ID: alpha\n:END:\n\nEdited alpha text.\n\n** Beta unique\n:PROPERTIES:\n:CUSTOM_ID: beta\n:END:\n\nChild words.\n"}}).
 		AssertOK().
 		AssertSee("Edited alpha text.")
 
-	client.Post("/new", url.Values{"parent": {"alpha"}, "title": {"Nested"}, "body": {"Hello nested."}, "tags": {"nav"}}).
+	client.Post("/new", url.Values{"parent": {"alpha"}, "source": {"* Nested :nav:\n\nHello nested.\n\n** Deeper\n\nUnder the new heading.\n"}}).
 		AssertOK().
-		AssertSee("Nested")
+		AssertSee("Nested").
+		AssertSee("Deeper")
 
 	saved, err := os.ReadFile(filepath.Join(dir, "notes.org"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(saved)
-	if !strings.Contains(text, "Edited alpha text.") || !strings.Contains(text, "** Nested") || !strings.Contains(text, "Child words.") {
+	if !strings.Contains(text, "Edited alpha text.") || !strings.Contains(text, "** Nested") || !strings.Contains(text, "*** Deeper") || !strings.Contains(text, "Child words.") {
 		t.Fatalf("file:\n%s", text)
 	}
+}
+
+func TestDeeperLevelStartsClosed(t *testing.T) {
+	const tree = `* Top
+:PROPERTIES:
+:CUSTOM_ID: top
+:END:
+
+** Mid
+:PROPERTIES:
+:CUSTOM_ID: mid
+:END:
+
+*** Leaf
+:PROPERTIES:
+:CUSTOM_ID: leaf
+:END:
+
+**** Buried unique
+:PROPERTIES:
+:CUSTOM_ID: buried
+:END:
+`
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "tree.org"), []byte(tree), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ORG_DIR", dir)
+	client := laraveltest.New(t, bootstrap.Options())
+	client.Get("/").AssertOK().AssertSee("Leaf").AssertDontSee("Buried unique")
+	client.Post("/nodes/leaf/toggle", url.Values{"depth": {"2"}, "q": {""}, "zoom": {""}}).
+		AssertOK().
+		AssertSee("Buried unique")
+	client.Post("/nodes/top/toggle", url.Values{"depth": {"0"}, "q": {""}, "zoom": {""}}).
+		AssertOK().
+		AssertDontSee("Mid")
 }
 
 func TestRailwayGeneratedHostIsTrusted(t *testing.T) {

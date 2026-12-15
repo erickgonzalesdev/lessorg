@@ -24,4 +24,4 @@ One directory of =.org= files is the wiki. Nothing about a heading is stored any
 :CUSTOM_ID: keyboard
 :END:
 
-The keys are =j= =k= =h= =l= and =/=. They are progressive: the links and buttons work without them.
+The keys are =j= =k= =h= =l= and =/=. =l= steps in and =h= steps back. They are progressive: the links and buttons work without them. Write and edit are org source, stars and all.
