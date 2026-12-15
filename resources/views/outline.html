@@ -2,20 +2,19 @@
 
 {{define "content"}}
 {{if .ShowHead}}
-<nav class="crumbs" aria-label="Path">
-  {{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}{{$c.Name}}{{end}}{{end}}
-</nav>
 <h1>{{.Heading}}</h1>
 {{if .Excerpt}}<p class="lead">{{.Excerpt}}</p>{{end}}
 <p class="zoom-actions"><a href="{{.ReadURL}}">Read</a> · <a href="{{.EditURL}}">Edit</a> · <a href="{{.NewURL}}">Write</a></p>
 {{else}}
 <h1>Outline</h1>
-<p class="lead">From the top down. The line marks depth, and a closed heading shows how many sit under it. <kbd>j</kbd> and <kbd>k</kbd> move, <kbd>l</kbd> steps in, <kbd>h</kbd> steps back, Enter zooms, and <kbd>/</kbd> filters.</p>
+<p class="lead">The tree is the branch you are on, and the headings beside it are where you can go. <kbd>j</kbd> and <kbd>k</kbd> move, <kbd>l</kbd> steps in, <kbd>h</kbd> steps back, Enter zooms, and <kbd>/</kbd> filters.</p>
 {{end}}
 <form class="filter" action="{{.Action}}" method="get" role="search">
   <label for="q">Filter</label>
   <input id="q" type="search" name="q" value="{{.Query}}" placeholder="Heading or text" autocomplete="off" hx-get="{{.Action}}" hx-trigger="input changed delay:200ms, search" hx-target="#outline" hx-select="#outline" hx-swap="outerHTML" hx-push-url="true">
 </form>
-<p id="place" class="place">{{if .Crumbs}}{{range $i, $c := .Crumbs}}{{if $i}}<span class="sep">/</span>{{end}}{{if $c.URL}}<a href="{{$c.URL}}">{{$c.Name}}</a>{{else}}<span>{{$c.Name}}</span>{{end}}{{end}}{{else}}<a href="/">Outline</a>{{end}}</p>
-{{template "partials.tree" .}}
+<div class="map">
+  {{template "partials.place" .}}
+  {{template "partials.tree" .}}
+</div>
 {{end}}

@@ -10,7 +10,7 @@ The wiki is a directory of `.org` files (`storage/org`, or `ORG_DIR`). That dire
 
 The home page is the whole forest, drawn from the top down. A line on the left marks depth. The first two levels start open, so a heading and the row under it are on the page. Deeper headings start closed, and a closed heading shows how many children it has. Open and closed sets live in two cookies, so one branch can move without resetting the others.
 
-The path of the heading you are on sits above the tree, from the outline root down to that row. j and k move. l steps into the first child, opening it when it is closed. h steps back to the parent. Enter on a title still zooms: that heading becomes the root, and its ancestors stay in the path. Expand and collapse stay on the marker, not on the title.
+Where you are is a tree, not a line of names. The open branch is the path from the outline down to the heading. The other headings at each step are where you can go instead. j and k move. l steps into the first child, opening it when it is closed. h steps back to the parent. Enter on a title still zooms: that heading becomes the root, and the tree keeps its siblings and the rest of the forest. Expand and collapse stay on the marker, not on the title.
 
 Filter matches a heading's title, text, todo, or tags. A match keeps its parents and hides the rest. The path is the point of the filter.
 
@@ -18,7 +18,7 @@ The tree is dense: one line a heading, indent for depth, weight 560 when a headi
 
 ## Reading
 
-Reading is a separate page. The title and the text use Instrument Serif at the 66ch measure. The path above it is still the outline, in Geist. A heading with children lists them under the text as zoom links.
+Reading is a separate page. The title and the text use Instrument Serif at the 66ch measure. The tree above it is still the outline, in Geist, with the heading you are reading and the headings you can open from there.
 
 Org on that page is a small subset: paragraphs, lists, `*bold*`, `/italic/`, `=code=`, `#+BEGIN_SRC`, `#+BEGIN_QUOTE`, `http` links, and `id:` links. Anything else stays text. HTML in the file is escaped.
 

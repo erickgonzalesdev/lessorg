@@ -72,7 +72,7 @@ func Read(r *web.Request) *web.Response {
 		return page.Missing(r)
 	}
 	p := page.New(r, node.Title, "outline")
-	p.Crumbs = readCrumbs(node)
+	p.Place = placeTree(tree.Roots, map[string]bool{node.ID: true}, "")
 	p.Heading = node.Title
 	p.FileName = node.FileName()
 	p.Todo = node.Todo
@@ -81,12 +81,6 @@ func Read(r *web.Request) *web.Response {
 	p.Body = org.Render(node.Body, tree.Title)
 	p.EditURL = "/edit/" + escape(node.ID)
 	p.NewURL = "/new?parent=" + escapeQuery(node.ID)
-	for _, child := range node.Children {
-		p.Children = append(p.Children, page.Crumb{
-			Name: child.Title,
-			URL:  "/z/" + escape(child.ID),
-		})
-	}
 	return web.View("read", p)
 }
 
@@ -183,11 +177,11 @@ func Tag(r *web.Request) *web.Response {
 	p := page.New(r, tag, "tags")
 	p.Tag = tag
 	p.Heading = tag
+	here := map[string]bool{}
 	for _, node := range nodes {
-		links := ancestorCrumbs(node)
-		links = append(links, page.Crumb{Name: node.Title, URL: "/read/" + escape(node.ID)})
-		p.Paths = append(p.Paths, page.PathView{Links: links})
+		here[node.ID] = true
 	}
+	p.Place = placeTree(tree.Roots, here, "")
 	return web.View("tag", p)
 }
 
@@ -230,7 +224,7 @@ func renderOutline(r *web.Request, zoom, q string, state setPair) *web.Response 
 		p.ShowHead = true
 		p.Heading = node.Title
 		p.Title = node.Title
-		p.Crumbs = zoomCrumbs(node)
+		p.Place = placeTree(tree.Roots, map[string]bool{node.ID: true}, q)
 		p.Excerpt = org.PlainExcerpt(node.Body, 180)
 		p.ReadURL = "/read/" + escape(node.ID)
 		p.EditURL = "/edit/" + escape(node.ID)
@@ -240,6 +234,9 @@ func renderOutline(r *web.Request, zoom, q string, state setPair) *web.Response 
 			p.Empty = "No headings match."
 		}
 	}
+	if !p.ShowHead {
+		p.Place = placeTree(tree.Roots, nil, q)
+	}
 	p.Nodes = buildNodes(nodes, 0, state.open, state.closed, q, zoom)
 	return web.View("outline", p)
 }
@@ -247,7 +244,9 @@ func renderOutline(r *web.Request, zoom, q string, state setPair) *web.Response 
 func editPage(r *web.Request, node *org.Node, source, msg string) page.Page {
 	p := page.New(r, "Edit", "outline")
 	p.Heading = node.Title
-	p.Crumbs = readCrumbs(node)
+	if _, tree, err := load(); err == nil {
+		p.Place = placeTree(tree.Roots, map[string]bool{node.ID: true}, "")
+	}
 	p.FileName = node.FileName()
 	p.Source = source
 	p.Error = msg
@@ -261,13 +260,15 @@ func newPage(r *web.Request, parent, source, msg string) page.Page {
 	p.Source = source
 	p.Heading = "Write"
 	p.Error = msg
-	if parent != "" {
-		if _, tree, err := load(); err == nil {
+	if _, tree, err := load(); err == nil {
+		here := map[string]bool{}
+		if parent != "" {
 			if node, ok := tree.Get(parent); ok {
 				p.ParentTitle = node.Title
-				p.Crumbs = zoomCrumbs(node)
+				here[node.ID] = true
 			}
 		}
+		p.Place = placeTree(tree.Roots, here, "")
 	}
 	return p
 }

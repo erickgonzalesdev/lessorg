@@ -1,0 +1,5 @@
+{{if .Place.Name}}
+<nav id="place" class="loc-wrap" aria-label="Where you are">
+  <ol class="loc">{{template "partials.loc" .Place}}</ol>
+</nav>
+{{end}}

@@ -37,6 +37,17 @@ type Page struct {
 	TagList     []TagCount
 	Paths       []PathView
 	Empty       string
+	Place       PlaceNode
+}
+
+// PlaceNode is one heading in the "where you are" tree.
+// The open branch is the path. Siblings are the other places you can go.
+type PlaceNode struct {
+	ID       string
+	Name     string
+	URL      string
+	Here     bool
+	Children []PlaceNode
 }
 
 // Crumb is one step in a path. An empty URL is the current step.

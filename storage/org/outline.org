@@ -35,7 +35,7 @@ Open the heading above to reach this one.
 
 Zoom makes one heading the root. Ancestors stay in the path. Pick one to climb back out.
 
-The keyboard walks the same tree. =j= and =k= move, =l= steps into a child, =h= steps back, Enter zooms, and =/= filters. The path above the tree is the heading you are on, from the top down.
+The keyboard walks the same tree. =j= and =k= move, =l= steps into a child, =h= steps back, Enter zooms, and =/= filters. The tree above is the branch you are on. The headings beside it are where you can go.
 
 ** Search keeps the path :navigation:
 :PROPERTIES:

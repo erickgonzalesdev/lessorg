@@ -1,0 +1,4 @@
+<li{{if .ID}} data-id="{{.ID}}"{{end}}{{if .Here}} class="here"{{end}}>
+  <a href="{{.URL}}"{{if .Here}} aria-current="location"{{end}}>{{.Name}}</a>
+  {{if .Children}}<ol class="loc">{{range .Children}}{{template "partials.loc" .}}{{end}}</ol>{{end}}
+</li>
