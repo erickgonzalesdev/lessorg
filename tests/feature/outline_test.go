@@ -1,12 +1,15 @@
 package feature
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"go.laravel.com/config"
 	"go.laravel.com/laraveltest"
 
 	"app/bootstrap"
@@ -71,4 +74,32 @@ func TestOutlineReadTagsAndEdit(t *testing.T) {
 	if !strings.Contains(text, "Edited alpha text.") || !strings.Contains(text, "** Nested") || !strings.Contains(text, "Child words.") {
 		t.Fatalf("file:\n%s", text)
 	}
+}
+
+func TestRailwayGeneratedHostIsTrusted(t *testing.T) {
+	t.Setenv("RAILWAY_PROJECT_ID", "proj")
+	client := productionClient(t)
+	page := httptest.NewRequest(http.MethodGet, "/", nil)
+	page.Host = "lessorg-production.up.railway.app"
+	client.Do(page).AssertOK().AssertSee("lessorg")
+	other := httptest.NewRequest(http.MethodGet, "/", nil)
+	other.Host = "evil.test"
+	client.Do(other).AssertStatus(http.StatusBadRequest)
+}
+
+func TestRailwayHostIsRejectedOffRailway(t *testing.T) {
+	client := productionClient(t)
+	page := httptest.NewRequest(http.MethodGet, "/", nil)
+	page.Host = "lessorg-production.up.railway.app"
+	client.Do(page).AssertStatus(http.StatusBadRequest)
+}
+
+func productionClient(t *testing.T) *laraveltest.Client {
+	t.Helper()
+	t.Setenv("ORG_DIR", t.TempDir())
+	opts := bootstrap.Options()
+	cfg := laraveltest.Config()
+	cfg.App.Env = config.Production
+	opts.Config = cfg
+	return laraveltest.New(t, opts)
 }

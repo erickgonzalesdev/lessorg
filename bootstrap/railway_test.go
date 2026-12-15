@@ -63,6 +63,33 @@ func TestApplyRejectsABadPort(t *testing.T) {
 	}
 }
 
+func TestApplyReplacesALoopbackURL(t *testing.T) {
+	env := config.NewEnv(map[string]string{
+		"RAILWAY_PROJECT_ID":    "proj",
+		"PORT":                  "8080",
+		"APP_URL":               "http://127.0.0.1:8000",
+		"RAILWAY_PUBLIC_DOMAIN": "lessorg-production.up.railway.app",
+	})
+	cfg := config.FromEnv(env)
+	Apply(cfg, env)
+	if err := env.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.App.URL != "https://lessorg-production.up.railway.app" {
+		t.Fatalf("url %s", cfg.App.URL)
+	}
+}
+
+func TestRailwayTrustsGeneratedDomainsWithoutASnapshot(t *testing.T) {
+	t.Setenv("RAILWAY_PROJECT_ID", "proj")
+	t.Setenv("RAILWAY_PUBLIC_DOMAIN", "")
+	cfg := config.FromEnv(config.NewEnv(nil))
+	hosts := trustedHosts(cfg)
+	if !contains(hosts, "*.up.railway.app") || !contains(hosts, "*.railway.internal") {
+		t.Fatalf("hosts %v", hosts)
+	}
+}
+
 func TestProxiesTrustRailwayOnly(t *testing.T) {
 	if Proxies() != nil {
 		t.Fatal("proxies set without Railway")
