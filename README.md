@@ -1,0 +1,91 @@
+# lessorg
+
+Self-hosted wiki software based on [lessweb](https://github.com/erickgonzalesdev/lessweb).
+
+lessorg uses **org-mode** markup and an org-mode-style editor for writing and structuring the wiki. It is highly focused on the hierarchical and categorical structure of the entire body of information. The primary interface is a dynamic, zoomable outline of the whole knowledge base: expand, collapse, zoom into a subtree (that subtree becomes the current root), and zoom back out freely and fluidly.
+
+The aesthetic and stack stay those of lessweb: minimal, suckless, typographic, server-rendered HTML with HTMX.
+
+## Philosophy
+
+Quality software with a focus on simplicity, clarity, and frugality. The wiki is a tool for thinking in outlines.
+
+- Every element earns its place.
+- Typography and whitespace create hierarchy.
+- Content first. The interface frames the knowledge rather than competing with it.
+- Progressive enhancement. Server-rendered HTML is the foundation.
+- Keyboard-friendly. Outline navigation is first-class.
+- Tool-like, not product-like.
+- Swiss precision: consistent spacing, clear alignment, high contrast, restrained palette.
+- The structure is the interface. Hierarchy is visible and navigable at every scale.
+
+Fonts: **Geist** (sans) primary, **Instrument Serif** for long-form reading.
+
+## Core Ideas
+
+### Org-mode as the language of structure
+
+Pages and sections are written in org-mode syntax:
+
+- Headings (`*`, `**`, `***`…) form the tree.
+- Tags, properties, and drawers carry categorical and metadata information.
+- Links, TODOs, and timestamps are first-class.
+- Plain text files remain readable and editable outside the web UI (Emacs, or any editor).
+
+The web editor understands this syntax and presents it as a structured outline rather than a free-form textarea when possible.
+
+### Hierarchical zoom as the primary view
+
+The default view of the wiki is the entire body of knowledge as an interactive outline:
+
+- Expand and collapse any node.
+- Zoom into a heading: that heading and its descendants become the visible root; ancestors appear as a clickable path.
+- Zoom out by selecting an ancestor.
+- The current path is always visible. Breadcrumbs are navigation, not decoration.
+- Search filters the visible tree without losing the surrounding structure.
+
+This is not a folder browser or a flat page list. It is a fluid map of the outline.
+
+### Categorical views
+
+Hierarchy is primary. Categories (tags, properties, custom classifications) are secondary indexes that cut across the tree. A categorical view still shows the hierarchical context of each matching node.
+
+### Self-hosted and simple
+
+Single process. Data stored as `.org` files on disk (or mirrored into PocketBase for search/indexing). No external services required. Deploy the same way as lessweb.
+
+## Stack
+
+Inherits from lessweb:
+
+- [Laravel for Go](https://laravel.com/go/docs) for routing, views, sessions, and CSRF. Go 1.27 or newer.
+- [HTMX](https://htmx.org/) on server-rendered `html/template` views.
+- [PocketBase](https://pocketbase.io/) embedded for indexing, search, and accounts (optional; the source of truth can remain the org files).
+- Custom CSS. Geist and Instrument Serif. No CSS framework.
+
+Org parsing and rendering will use a Go org-mode library or a carefully constrained subset that stays compatible with Emacs org-mode.
+
+## Repository Structure (planned)
+
+```
+lessorg/
+├── main.go
+├── bootstrap/
+├── routes/
+├── handlers/
+├── org/                  # parsing, tree building, zoom logic
+├── resources/views/
+├── public/static/
+├── design/
+├── storage/               # .org files and PocketBase data
+├── CONTEXT.md
+└── README.md
+```
+
+## Status
+
+Design phase. This repository currently contains the project README and CONTEXT for development. Implementation will follow the principles in `CONTEXT.md` and the aesthetic decisions already established in lessweb.
+
+## License
+
+MIT.
