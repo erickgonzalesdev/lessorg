@@ -90,7 +90,7 @@ railway config apply
 
 Apply this in a new Railway project. The file describes the whole project, so an apply in a project that already has other services would plan to remove them.
 
-The process listens on `PORT`, trusts Railway's proxy, and serves `/up` for the health check. Generate a public domain for the service. The app uses `RAILWAY_PUBLIC_DOMAIN` as its address. CSS, fonts, and scripts are compiled into the binary. The first boot copies the sample outline onto an empty volume and, when `APP_KEY` is unset, writes one there so cookies survive the next deploy. Set `APP_KEY` yourself when you want a key that outlives the volume. `ORG_DIR` still overrides the mount path.
+The process listens on `PORT`, trusts Railway's proxy, and serves `/up` for the health check. A generated `*.up.railway.app` hostname is accepted. Generate a public domain for the service. When `APP_URL` is empty or still points at localhost, the app uses `RAILWAY_PUBLIC_DOMAIN`. A domain of your own belongs in `APP_URL`. CSS, fonts, and scripts are compiled into the binary. The first boot copies the sample outline onto an empty volume and, when `APP_KEY` is unset, writes one there so cookies survive the next deploy. Set `APP_KEY` yourself when you want a key that outlives the volume. `ORG_DIR` still overrides the mount path.
 
 ## Repository Structure
 

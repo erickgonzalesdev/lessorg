@@ -2,9 +2,7 @@ package bootstrap
 
 import (
 	"errors"
-	"os"
 	"strconv"
-	"strings"
 
 	"go.laravel.com/config"
 )
@@ -24,11 +22,17 @@ func Apply(cfg *config.Config, env *config.Env) {
 			cfg.Server.Port = port
 		}
 	}
-	if env.String("APP_URL", "") == "" {
-		if domain := strings.TrimSpace(env.String("RAILWAY_PUBLIC_DOMAIN", "")); domain != "" {
-			cfg.App.URL = "https://" + domain
-		}
+	if domain := hostname(env.String("RAILWAY_PUBLIC_DOMAIN", "")); domain != "" && loopbackURL(cfg.App.URL) {
+		cfg.App.URL = "https://" + domain
 	}
+}
+
+func loopbackURL(raw string) bool {
+	switch hostname(raw) {
+	case "", "localhost", "127.0.0.1", "::1":
+		return true
+	}
+	return false
 }
 
 func railway(env *config.Env) bool {
@@ -46,7 +50,7 @@ func railwayPort(value string) (int, error) {
 // Proxies trusts Railway's edge when this process is running there, so the
 // request scheme stays https behind the proxy.
 func Proxies() []string {
-	if os.Getenv("RAILWAY_PROJECT_ID") != "" || os.Getenv("RAILWAY_ENVIRONMENT_NAME") != "" {
+	if onRailwayProcess() {
 		return []string{"*"}
 	}
 	return nil
