@@ -21,6 +21,11 @@ Quality software with a focus on simplicity, clarity, and frugality. The wiki is
 
 Fonts: **Geist** (sans) primary, **Instrument Serif** for long-form reading.
 
+## Inspirations
+
+- [lessweb](https://github.com/erickgonzalesdev/lessweb) — the visual language and the stack.
+- [werc](https://werc.cat-v.org/) — a site is files and directories. No database. The page is the content.
+
 ## Core Ideas
 
 ### Org-mode as the language of structure
