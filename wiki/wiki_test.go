@@ -62,6 +62,25 @@ func TestPrepareSeedsOnceAndKeepsTheKey(t *testing.T) {
 	}
 }
 
+func TestPrepareLeavesANestedWikiAlone(t *testing.T) {
+	t.Setenv("APP_KEY", "base64:already")
+	dir := t.TempDir()
+	nested := filepath.Join(dir, "notes")
+	if err := os.Mkdir(nested, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "page.org"), []byte("* Page\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sample := fstest.MapFS{"storage/org/notes.org": {Data: []byte("* Sample\n")}}
+	if err := Prepare(dir, sample); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "notes.org")); !os.IsNotExist(err) {
+		t.Fatal("sample was copied over a nested wiki")
+	}
+}
+
 func TestPrepareLeavesAnExistingKey(t *testing.T) {
 	t.Setenv("APP_KEY", "base64:already")
 	dir := t.TempDir()

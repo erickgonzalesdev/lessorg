@@ -247,17 +247,9 @@ func cleanTags(tags []string) []string {
 }
 
 func (s *Store) load() (*Tree, error) {
-	entries, err := os.ReadDir(s.dir)
+	names, err := orgFiles(s.dir)
 	if err != nil {
 		return nil, err
-	}
-	names := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		name := entry.Name()
-		if entry.IsDir() || strings.HasPrefix(name, ".") || !strings.HasSuffix(name, ".org") {
-			continue
-		}
-		names = append(names, name)
 	}
 	sortNames(names)
 	var roots []*Node
@@ -276,6 +268,34 @@ func (s *Store) load() (*Tree, error) {
 	tree := &Tree{Roots: roots}
 	tree.index()
 	return tree, nil
+}
+
+// orgFiles returns every .org file under dir, including subdirectories.
+// A directory is not a heading. Hidden files and hidden directories are skipped.
+func orgFiles(dir string) ([]string, error) {
+	var names []string
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		name := entry.Name()
+		if entry.IsDir() {
+			if path != dir && (strings.HasPrefix(name, ".") || !within(dir, path)) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if strings.HasPrefix(name, ".") || !strings.HasSuffix(name, ".org") || !within(dir, path) {
+			return nil
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		names = append(names, rel)
+		return nil
+	})
+	return names, err
 }
 
 func sortNames(names []string) {

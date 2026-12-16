@@ -26,6 +26,8 @@ Fonts: **Geist** (sans) primary, **Instrument Serif** for long-form reading.
 - [lessweb](https://github.com/erickgonzalesdev/lessweb) — the visual language and the stack.
 - [werc](https://werc.cat-v.org/) — a site is files and directories. No database. The page is the content.
 
+Adding a name here means reading it and changing the decisions it contradicts. The pass is written in `design/NOTES.md`. A decision stays when changing it would make the outline or the reader worse.
+
 ## Core Ideas
 
 ### Org-mode as the language of structure
@@ -57,7 +59,7 @@ Hierarchy is primary. Categories (tags, properties, custom classifications) are 
 
 ### Self-hosted and simple
 
-Single process. Data stored as `.org` files on disk (or mirrored into PocketBase for search/indexing). No external services required. Deploy the same way as lessweb.
+Single process. The `.org` files are the only copy of the wiki, including files in subdirectories. A directory is not a heading. No external services required. Deploy the same way as lessweb.
 
 ## Stack
 
@@ -65,8 +67,9 @@ Inherits from lessweb:
 
 - [Laravel for Go](https://laravel.com/go/docs) for routing, views, sessions, and CSRF. Go 1.27 or newer.
 - [HTMX](https://htmx.org/) on server-rendered `html/template` views.
-- [PocketBase](https://pocketbase.io/) embedded for indexing, search, and accounts (optional; the source of truth can remain the org files).
 - Custom CSS. Geist and Instrument Serif. No CSS framework.
+
+There is no database behind the headings. Accounts and a search index can wait.
 
 Org parsing and rendering will use a Go org-mode library or a carefully constrained subset that stays compatible with Emacs org-mode.
 
@@ -116,7 +119,7 @@ lessorg/
 
 ## Status
 
-The outline, reader, editor, and tag index run from org files. Accounts and a PocketBase index are not in this cut. Decisions are in `design/NOTES.md`.
+The outline, reader, editor, and tag index run from org files, including files in subdirectories. Accounts and a separate search index are not in this cut. Decisions are in `design/NOTES.md`.
 
 ## License
 

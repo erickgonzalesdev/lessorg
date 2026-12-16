@@ -285,6 +285,39 @@ func TestInsertOrgFragment(t *testing.T) {
 	}
 }
 
+func TestLoadReadsNestedOrgFiles(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, "notes"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, ".hidden"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "notes", "nested.org"), []byte("* Nested file\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".hidden", "secret.org"), []byte("* Secret file\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree, err := store.Tree()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := tree.Get("nested-file"); !ok {
+		t.Fatal("nested file was skipped")
+	}
+	if _, ok := tree.Get("secret-file"); ok {
+		t.Fatal("hidden directory was read")
+	}
+	if _, ok := tree.Get("notes"); ok {
+		t.Fatal("directory became a heading")
+	}
+}
+
 func TestPlainExcerpt(t *testing.T) {
 	got := PlainExcerpt("# comment\n\nA short line about serif type.\n\nNext.", 80)
 	if got != "A short line about serif type." {

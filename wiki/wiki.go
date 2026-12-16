@@ -56,16 +56,38 @@ func seed(dir string, sample fs.FS) error {
 	} else if !os.IsNotExist(err) {
 		return err
 	}
-	matches, err := filepath.Glob(filepath.Join(dir, "*.org"))
+	found, err := hasOrg(dir)
 	if err != nil {
 		return err
 	}
-	if len(matches) == 0 && sample != nil {
+	if !found && sample != nil {
 		if err := copySample(dir, sample); err != nil {
 			return err
 		}
 	}
 	return os.WriteFile(marker, []byte("ok\n"), 0o644)
+}
+
+func hasOrg(dir string) (bool, error) {
+	found := false
+	err := filepath.WalkDir(dir, func(path string, entry os.DirEntry, err error) error {
+		if err != nil || found {
+			return err
+		}
+		name := entry.Name()
+		if entry.IsDir() {
+			if path != dir && strings.HasPrefix(name, ".") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasPrefix(name, ".") && strings.HasSuffix(name, ".org") {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found, err
 }
 
 func copySample(dir string, sample fs.FS) error {

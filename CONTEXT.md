@@ -10,6 +10,16 @@ Follow the user's design preferences: **Geist** sans-serif as the primary font, 
 
 lessorg is not a fork that changes the aesthetic. It is a new application that reuses the design tokens, base CSS, typography, layout principles, and technical stack of lessweb. When in doubt about visual or interaction style, prefer the decisions already made in lessweb.
 
+## Inspirations
+
+The list is in the README. When one is added:
+
+1. Read it.
+2. Change the product where it contradicts a decision that is still open.
+3. Write the pass in `design/NOTES.md`: what changed, and what stayed because it would make the outline or the reader worse.
+
+A decision already recorded there stays unless the new inspiration is the reason to reopen it.
+
 ## Core Principles
 
 1. **The outline is the interface** — Hierarchy is visible at every scale. Users should always know where they are in the tree and be able to move up or down freely.
@@ -38,7 +48,7 @@ This view should feel fluid and dynamic. Transitions are minimal (or none). Stat
 
 ## Org-mode Integration
 
-- Source of truth: `.org` files on disk, preferably organized in a way that mirrors or supports the hierarchy (one file per top-level section, or a single file, or a directory tree of files that is assembled into one logical outline).
+- Source of truth: `.org` files on disk, in the wiki directory and its subdirectories. A directory is not a heading. The outline is the headings in those files.
 - Parsing must respect standard org-mode heading levels, tags (`:tag1:tag2:`), properties (`:PROPERTIES:` drawers), and basic links.
 - The editor should present org structure clearly. At minimum, a textarea that preserves the syntax. Preferably a structured editor that lets the user work with headings, tags, and content without fighting the markup, while still writing valid org underneath.
 - Rendering converts org to HTML for reading, preserving the outline hierarchy in the DOM so that the tree view can be built from it.
@@ -64,7 +74,7 @@ Reuse lessweb tokens and base styles.
 
 ## Stack and Structure
 
-- Go 1.27+, Laravel for Go, HTMX, PocketBase (for accounts, search index, and optional caching of the parsed tree).
+- Go 1.27+, Laravel for Go, HTMX. The org directory is the only store. There is no database copy of the headings.
 - Org files live under a configurable directory (e.g. `storage/org/`).
 - Handlers build the current zoomed tree from the parsed outline and return HTML fragments for HTMX swaps.
 - Keyboard shortcuts for outline actions live in a small amount of progressive JS; the tree must remain usable without it.
